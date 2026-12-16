@@ -1,0 +1,5 @@
+<Project>
+  <PropertyGroup>
+    <SftTabsNETBin Condition="'$(SftTabsNETBin)' == ''">$(MSBuildProgramFiles32)\Softelvdm\SftTabs NET 3.0\Bin</SftTabsNETBin>
+  </PropertyGroup>
+</Project>
