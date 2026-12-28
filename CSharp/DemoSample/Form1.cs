@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using Softelvdm.SftTabsNET;
 using Softelvdm.SftTabsNET.Controls;
@@ -15,6 +16,21 @@ namespace DemoSample {
 
         public Form1() {
             InitializeComponent();
+            DpiChanged += Form1_DpiChanged;
+        }
+
+        // On the .NET Framework, a ComboBox in a container and a NumericUpDown keep their old font when the window moves to a
+        // monitor with another scale. Setting another font and then the inherited one again makes them use the new one.
+        private void Form1_DpiChanged(object sender, DpiChangedEventArgs e) {
+            BeginInvoke(new MethodInvoker(delegate {
+                foreach (Control c in panelOptions.Controls) {
+                    if (!(c is ComboBox) && !(c is NumericUpDown)) continue;
+                    using (Font other = new Font(Font.FontFamily, Font.Size + 1, Font.Style, Font.Unit)) {
+                        c.Font = other;
+                        c.Font = null;
+                    }
+                }
+            }));
         }
 
         private void Form1_Load(object sender, EventArgs e) {
@@ -254,5 +270,37 @@ namespace DemoSample {
             sftTabs1.Buttons.MinimizeButtonEnabled = true;
             sftTabs1.Buttons.RestoreButtonEnabled = false;
         }
+
+        // Windows Forms on .NET Framework lays out a form that opens on a monitor whose scaling differs from the primary monitor's
+        // for the primary monitor and never scales it; the message it missed makes it scale for the monitor the window is on.
+        // It is sent before the Load event, whose handlers can then measure texts in the scaled font.
+        protected override void OnLoad(EventArgs e) {
+            int dpi = (int)GetDpiForWindow(Handle);
+            if (dpi != DeviceDpi) {
+                float factor = dpi / (float)DeviceDpi;
+                Size size = SizeFromClientSize(ClientSize);
+                RECT bounds = new RECT { left = Left, top = Top, right = Left + (int)Math.Round(size.Width * factor), bottom = Top + (int)Math.Round(size.Height * factor) };
+                SendMessage(Handle, WM_DPICHANGED, (IntPtr)(dpi << 16 | dpi), ref bounds);
+            }
+            base.OnLoad(e);
+        }
+
+        // The new window has the frame of its monitor, which leaves more or less room inside than the form was laid out for.
+        protected override void CreateHandle() {
+            Size client = ClientSize;
+            SuspendLayout();
+            base.CreateHandle();
+            if (GetDpiForWindow(Handle) != DeviceDpi && WindowState == FormWindowState.Normal)
+                Size += client - ClientSize;
+            ResumeLayout();
+        }
+
+        private const int WM_DPICHANGED = 0x02E0;
+        [StructLayout(LayoutKind.Sequential)]
+        private struct RECT { public int left, top, right, bottom; }
+        [DllImport("user32.dll")]
+        private static extern uint GetDpiForWindow(IntPtr hwnd);
+        [DllImport("user32.dll")]
+        private static extern IntPtr SendMessage(IntPtr hwnd, int msg, IntPtr wParam, ref RECT lParam);
     }
 }

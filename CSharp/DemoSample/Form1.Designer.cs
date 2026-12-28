@@ -130,9 +130,11 @@ namespace DemoSample {
             this.sftTabs1.Controls.Add(this.tabPageClass10);
             this.sftTabs1.Controls.Add(this.tabPageClass11);
             this.sftTabs1.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.sftTabs1.ImageScaling = Softelvdm.SftTabsNET.Controls.ImageScalingEnum.Stretch;
             this.sftTabs1.Location = new System.Drawing.Point(0, 0);
             this.sftTabs1.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             this.sftTabs1.Name = "sftTabs1";
+            this.sftTabs1.PixelScaling = Softelvdm.SftTabsNET.Controls.PixelScalingEnum.Stretch;
             this.sftTabs1.Scrolling.BackwardToolTip = "Scroll Backward";
             this.sftTabs1.Scrolling.Enabled = true;
             this.sftTabs1.Scrolling.ForwardToolTip = "Scroll Forward";

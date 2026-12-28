@@ -79,8 +79,10 @@ namespace EventViewer {
             this.sftTabs1.Controls.Add(this.tabPageClass6);
             this.sftTabs1.Controls.Add(this.tabPageClass7);
             this.sftTabs1.Controls.Add(this.tabPageClass8);
+            this.sftTabs1.ImageScaling = Softelvdm.SftTabsNET.Controls.ImageScalingEnum.Stretch;
             this.sftTabs1.Location = new System.Drawing.Point(12, 12);
             this.sftTabs1.Name = "sftTabs1";
+            this.sftTabs1.PixelScaling = Softelvdm.SftTabsNET.Controls.PixelScalingEnum.Stretch;
             this.sftTabs1.Scrolling.BackwardToolTip = "Scroll Backward";
             this.sftTabs1.Scrolling.Enabled = true;
             this.sftTabs1.Scrolling.ForwardToolTip = "Scroll Forward";

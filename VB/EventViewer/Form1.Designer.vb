@@ -75,8 +75,10 @@ Partial Class Form1
         Me.SftTabs1.Controls.Add(Me.TabPageClass6)
         Me.SftTabs1.Controls.Add(Me.TabPageClass7)
         Me.SftTabs1.Controls.Add(Me.TabPageClass8)
+        Me.SftTabs1.ImageScaling = Softelvdm.SftTabsNET.Controls.ImageScalingEnum.Stretch
         Me.SftTabs1.Location = New System.Drawing.Point(12, 12)
         Me.SftTabs1.Name = "SftTabs1"
+        Me.SftTabs1.PixelScaling = Softelvdm.SftTabsNET.Controls.PixelScalingEnum.Stretch
         Me.SftTabs1.Scrolling.BackwardToolTip = "Scroll Backward"
         Me.SftTabs1.Scrolling.Enabled = True
         Me.SftTabs1.Scrolling.ForwardToolTip = "Scroll Forward"

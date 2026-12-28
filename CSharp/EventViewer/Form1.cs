@@ -1,6 +1,7 @@
 using System;
 using System.Drawing;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
 using Softelvdm.SftTabsNET;
@@ -9,6 +10,8 @@ namespace EventViewer {
     public partial class Form1 : Form {
         public Form1() {
             InitializeComponent();
+            DpiChanged += Form1_DpiChanged;
+            listView1.DpiChangedAfterParent += listView1_DpiChangedAfterParent;
         }
 
         private string strLastEvent = "";
@@ -227,5 +230,55 @@ namespace EventViewer {
                 DumpValues("textBox1 Validating (canceled, the text box is empty)", e);
             }
         }
+
+        // Windows Forms scales neither the column widths of a ListView with the form nor the text of a TextBox on a tab page. Setting another font and
+        // then the inherited one again makes the TextBox use the form's.
+        private void Form1_DpiChanged(object sender, DpiChangedEventArgs e) {
+            foreach (ColumnHeader column in listView1.Columns)
+                column.Width = (int)Math.Round(column.Width * e.DeviceDpiNew / (float)e.DeviceDpiOld);
+            BeginInvoke(new MethodInvoker(delegate {
+                using (Font other = new Font(Font.FontFamily, Font.Size + 1, Font.Style, Font.Unit)) {
+                    textBox1.Font = other;
+                    textBox1.Font = null;
+                }
+            }));
+        }
+
+        // Windows Forms gives a ListView its new font without drawing it again.
+        private void listView1_DpiChangedAfterParent(object sender, EventArgs e) {
+            listView1.Invalidate(true);
+        }
+
+        // Windows Forms on .NET Framework lays out a form that opens on a monitor whose scaling differs from the primary monitor's
+        // for the primary monitor and never scales it; the message it missed makes it scale for the monitor the window is on.
+        // It is sent before the Load event, whose handlers can then measure texts in the scaled font.
+        protected override void OnLoad(EventArgs e) {
+            int dpi = (int)GetDpiForWindow(Handle);
+            if (dpi != DeviceDpi) {
+                float factor = dpi / (float)DeviceDpi;
+                Size size = SizeFromClientSize(ClientSize);
+                RECT bounds = new RECT { left = Left, top = Top, right = Left + (int)Math.Round(size.Width * factor), bottom = Top + (int)Math.Round(size.Height * factor) };
+                SendMessage(Handle, WM_DPICHANGED, (IntPtr)(dpi << 16 | dpi), ref bounds);
+            }
+            base.OnLoad(e);
+        }
+
+        // The new window has the frame of its monitor, which leaves more or less room inside than the form was laid out for.
+        protected override void CreateHandle() {
+            Size client = ClientSize;
+            SuspendLayout();
+            base.CreateHandle();
+            if (GetDpiForWindow(Handle) != DeviceDpi && WindowState == FormWindowState.Normal)
+                Size += client - ClientSize;
+            ResumeLayout();
+        }
+
+        private const int WM_DPICHANGED = 0x02E0;
+        [StructLayout(LayoutKind.Sequential)]
+        private struct RECT { public int left, top, right, bottom; }
+        [DllImport("user32.dll")]
+        private static extern uint GetDpiForWindow(IntPtr hwnd);
+        [DllImport("user32.dll")]
+        private static extern IntPtr SendMessage(IntPtr hwnd, int msg, IntPtr wParam, ref RECT lParam);
     }
 }
