@@ -30,7 +30,7 @@ The documentation's [Samples](https://softelvdm.com/Documentation/SftTabs%20NET%
 
 ## Building the samples
 
-1. Install SftTabs/NET from the [product page](https://softelvdm.com/Store/Product-Detail/Name/SftTabs%20NET%203%200?ProductId=3133); the free trial works. Setup installs the control in `C:\Program Files (x86)\Softelvdm\SftTabs NET 3.0\Bin`, where the sample projects look for it.
+1. Install SftTabs/NET from the [product page](https://softelvdm.com/Store/Product-Detail/Name/SftTabs%20NET%203%200?ProductId=3133). The free trial works. Setup installs the control in `C:\Program Files (x86)\Softelvdm\SftTabs NET 3.0\Bin`, where the sample projects look for it.
 2. Open a sample's `.sln` file in Visual Studio and run it.
 
 If the control is installed in another folder, set the `SftTabsNETBin` environment variable to its `Bin` folder, or change the default in `Directory.Build.props`.
